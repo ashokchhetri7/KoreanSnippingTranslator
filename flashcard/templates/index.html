@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIIP Snipping Tool — Flashcards</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #161620;
+  --bg-card: #1e1e30;
+  --bg-panel: #242432;
+  --text: #CCCCEE;
+  --text-muted: #667799;
+  --gold: #FFD700;
+  --white: #FFFFFF;
+  --accent: rgba(100, 120, 200, 0.7);
+  --btn: rgba(55, 55, 85, 0.9);
+  --btn-hover: rgba(75, 75, 115, 0.95);
+  --danger: #FF6666;
+  --success: #00FF88;
+  --orange: #FFB347;
+  --blue: #6699FF;
+  --radius: 12px;
+}
+
+body {
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* --- Header --- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid rgba(100, 100, 140, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 {
+  font-size: 20px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.header h1 span { color: var(--text-muted); font-weight: 400; font-size: 14px; margin-left: 8px; }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  padding: 8px 20px;
+  border: 1px solid rgba(100, 100, 140, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.tab:hover { background: var(--btn); color: var(--text); }
+.tab.active { background: var(--accent); color: var(--white); border-color: var(--accent); }
+
+/* --- Main container --- */
+.container { max-width: 800px; margin: 0 auto; padding: 24px; }
+
+/* --- Card --- */
+.card-wrapper {
+  perspective: 1000px;
+  width: 100%;
+  max-width: 500px;
+  height: 300px;
+  margin: 24px auto;
+  cursor: pointer;
+}
+.card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  border: 1px solid rgba(100, 120, 200, 0.3);
+}
+.card-front {
+  background: var(--bg-card);
+}
+.card-back {
+  background: var(--bg-panel);
+  transform: rotateY(180deg);
+}
+.card-word {
+  font-size: 40px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 12px;
+  font-family: 'Malgun Gothic', 'NanumGothic', sans-serif;
+}
+.card-pos {
+  font-size: 14px;
+  color: var(--text-muted);
+  background: rgba(100, 100, 140, 0.2);
+  padding: 2px 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.card-encounters {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+.card-hint {
+  font-size: 13px;
+  color: rgba(150, 150, 180, 0.5);
+  margin-top: 16px;
+}
+.card-definition {
+  font-size: 24px;
+  color: var(--white);
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.card-defs-list {
+  list-style: none;
+  text-align: center;
+  width: 100%;
+}
+.card-defs-list li {
+  color: var(--text);
+  font-size: 15px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(100, 100, 140, 0.15);
+}
+.card-defs-list li:last-child { border-bottom: none; }
+.card-source {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 16px;
+  font-style: italic;
+  text-align: center;
+}
+
+/* --- Rating buttons --- */
+.rating-bar {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.rating-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--white);
+  min-width: 90px;
+}
+.rating-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+.rating-btn:active { transform: translateY(0); }
+.rating-btn.again { background: rgba(255, 80, 80, 0.7); }
+.rating-btn.hard { background: rgba(255, 160, 60, 0.7); }
+.rating-btn.good { background: rgba(60, 180, 80, 0.7); }
+.rating-btn.easy { background: rgba(80, 130, 255, 0.7); }
+.rating-btn kbd {
+  display: inline-block;
+  background: rgba(0,0,0,0.3);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* --- Progress --- */
+.progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(100, 100, 140, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.progress-text { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+/* --- Mode selector --- */
+.mode-bar {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.mode-btn {
+  padding: 6px 16px;
+  border: 1px solid rgba(100, 100, 140, 0.3);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.mode-btn:hover { background: var(--btn); color: var(--text); }
+.mode-btn.active { background: var(--accent); color: var(--white); border-color: transparent; }
+.mode-btn .count {
+  background: rgba(0,0,0,0.3);
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* --- Empty state --- */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+.empty-state p { font-size: 14px; }
+
+/* --- Browse table --- */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.search-input {
+  flex: 1;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid rgba(100, 100, 140, 0.3);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text-muted); }
+
+.word-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.word-table th {
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(100, 100, 140, 0.2);
+}
+.word-table td {
+  padding: 10px 12px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(100, 100, 140, 0.1);
+}
+.word-table tr:hover td { background: rgba(100, 100, 140, 0.08); }
+.word-table .word-cell { color: var(--gold); font-weight: 600; font-family: 'Malgun Gothic', sans-serif; }
+.word-table .def-cell { color: var(--text); }
+.word-table .muted-cell { color: var(--text-muted); font-size: 12px; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-new { background: rgba(100, 150, 255, 0.2); color: var(--blue); }
+.badge-learning { background: rgba(255, 160, 60, 0.2); color: var(--orange); }
+.badge-review { background: rgba(60, 180, 80, 0.2); color: var(--success); }
+.badge-learned { background: rgba(100, 200, 100, 0.15); color: #88DD88; }
+
+.action-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(100, 100, 140, 0.3);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  margin-right: 4px;
+  transition: all 0.15s;
+}
+.action-btn:hover { background: var(--btn); color: var(--text); }
+.action-btn.picked { background: rgba(255, 215, 0, 0.15); color: var(--gold); border-color: var(--gold); }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.page-btn {
+  padding: 6px 14px;
+  border: 1px solid rgba(100, 100, 140, 0.3);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+.page-btn:hover { background: var(--btn); color: var(--text); }
+.page-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* --- Stats --- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(100, 100, 140, 0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--white);
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.stat-card.gold .stat-value { color: var(--gold); }
+.stat-card.green .stat-value { color: var(--success); }
+.stat-card.blue .stat-value { color: var(--blue); }
+.stat-card.orange .stat-value { color: var(--orange); }
+
+.status-breakdown {
+  background: var(--bg-card);
+  border: 1px solid rgba(100, 100, 140, 0.2);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.status-breakdown h3 {
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+.status-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.status-bar-label {
+  width: 80px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+.status-bar-track {
+  flex: 1;
+  height: 24px;
+  background: rgba(100, 100, 140, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.status-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--white);
+  transition: width 0.5s;
+  min-width: fit-content;
+}
+.status-bar-fill.new { background: rgba(100, 150, 255, 0.5); }
+.status-bar-fill.learning { background: rgba(255, 160, 60, 0.5); }
+.status-bar-fill.review { background: rgba(60, 180, 80, 0.5); }
+.status-bar-fill.learned { background: rgba(100, 200, 100, 0.35); }
+
+/* --- Swipe visual feedback --- */
+.card-wrapper { position: relative; }
+.card-wrapper.swiping-left .card { transform: translateX(-20px) rotate(-3deg); }
+.card-wrapper.swiping-right .card { transform: translateX(20px) rotate(3deg); }
+.card-wrapper.swiping-left .card-front,
+.card-wrapper.swiping-left .card-back { border-color: var(--danger); }
+.card-wrapper.swiping-right .card-front,
+.card-wrapper.swiping-right .card-back { border-color: var(--success); }
+.swipe-label {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  font-size: 16px; font-weight: 800; padding: 6px 14px;
+  border-radius: 8px; opacity: 0; pointer-events: none; z-index: 10;
+  transition: opacity 0.15s;
+}
+.swipe-label.left { left: -60px; color: var(--danger); border: 2px solid var(--danger); }
+.swipe-label.right { right: -60px; color: var(--success); border: 2px solid var(--success); }
+.card-wrapper.swiping-left .swipe-label.left { opacity: 1; }
+.card-wrapper.swiping-right .swipe-label.right { opacity: 1; }
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+  .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+  .container { padding: 16px; }
+  .card-wrapper { height: 260px; }
+  .card-word { font-size: 32px; }
+  .rating-bar { flex-wrap: wrap; }
+  .rating-btn { padding: 10px 16px; min-width: 70px; font-size: 13px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* --- History entries --- */
+.history-entry {
+  background: var(--bg-card);
+  border: 1px solid rgba(100, 100, 140, 0.15);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.history-entry:hover {
+  border-color: rgba(100, 120, 200, 0.3);
+}
+.history-time {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.history-korean {
+  font-size: 18px;
+  color: var(--gold);
+  font-family: 'Malgun Gothic', 'NanumGothic', sans-serif;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.history-english {
+  font-size: 16px;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.history-words {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Hidden class */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>KIIP Snipping Tool <span>by Ashok</span></h1>
+  <div class="tabs">
+    <button class="tab active" data-tab="review" onclick="App.switchTab('review')">Review</button>
+    <button class="tab" data-tab="browse" onclick="App.switchTab('browse')">Browse</button>
+    <button class="tab" data-tab="stats" onclick="App.switchTab('stats')">Stats</button>
+    <button class="tab" data-tab="history" onclick="App.switchTab('history')">History</button>
+  </div>
+</div>
+
+<!-- REVIEW TAB -->
+<div id="tab-review" class="container">
+  <div class="mode-bar" id="mode-bar">
+    <button class="mode-btn active" data-mode="review" onclick="App.switchMode('review')">
+      Due <span class="count" id="count-due">0</span>
+    </button>
+    <button class="mode-btn" data-mode="new" onclick="App.switchMode('new')">
+      New <span class="count" id="count-new">0</span>
+    </button>
+    <button class="mode-btn" data-mode="picked" onclick="App.switchMode('picked')">
+      Picked <span class="count" id="count-picked">0</span>
+    </button>
+  </div>
+
+  <div id="review-content">
+    <div class="card-wrapper" id="card-wrapper">
+      <div class="swipe-label left">HARD</div>
+      <div class="swipe-label right">EASY</div>
+      <div class="card" id="card">
+        <div class="card-face card-front">
+          <div class="card-word" id="card-word"></div>
+          <div class="card-pos" id="card-pos"></div>
+          <div class="card-encounters" id="card-encounters"></div>
+          <div class="card-hint">Click or press Space to reveal</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-definition" id="card-definition"></div>
+          <ul class="card-defs-list" id="card-defs-list"></ul>
+          <div class="card-source" id="card-source"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rating-bar" id="rating-bar">
+      <button class="rating-btn again" onclick="App.rate(1)">Again <kbd>1</kbd></button>
+      <button class="rating-btn hard" onclick="App.rate(2)">Hard <kbd>2</kbd></button>
+      <button class="rating-btn good" onclick="App.rate(3)">Good <kbd>3</kbd></button>
+      <button class="rating-btn easy" onclick="App.rate(4)">Easy <kbd>4</kbd></button>
+    </div>
+
+    <div class="progress-bar">
+      <span class="progress-text" id="progress-text">0 / 0</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="empty-review" class="empty-state hidden">
+    <div class="icon">&#127891;</div>
+    <h3>All caught up!</h3>
+    <p>No cards to review right now. Start translating to build your vocabulary.</p>
+  </div>
+</div>
+
+<!-- BROWSE TAB -->
+<div id="tab-browse" class="container hidden">
+  <div class="search-bar">
+    <input type="text" class="search-input" id="search-input"
+           placeholder="Search words, definitions..." oninput="App.debounceSearch()">
+    <button class="action-btn" style="padding:8px 14px;font-size:13px;color:var(--danger);"
+            onclick="App.resetAll()" title="Reset all vocabulary progress">Reset All</button>
+  </div>
+  <table class="word-table">
+    <thead>
+      <tr>
+        <th>Word</th>
+        <th>Definition</th>
+        <th>Status</th>
+        <th>Seen</th>
+        <th>Added</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="words-body"></tbody>
+  </table>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- STATS TAB -->
+<div id="tab-stats" class="container hidden">
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="status-breakdown" id="status-breakdown"></div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" class="container hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h2 style="color:var(--text);font-size:18px;">Translation History</h2>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="color:var(--text-muted);font-size:12px;">Auto-cleared after 24 hours</span>
+      <button class="action-btn" style="padding:6px 12px;color:var(--danger);"
+              onclick="App.clearHistory()">Clear All</button>
+    </div>
+  </div>
+  <div id="history-list"></div>
+  <div id="empty-history" class="empty-state hidden">
+    <div class="icon">&#128214;</div>
+    <h3>No history yet</h3>
+    <p>Translation history will appear here as you use OCR or text input.</p>
+  </div>
+</div>
+
+<script>
+const App = {
+  state: {
+    tab: 'review',
+    mode: 'review',
+    cards: [],
+    currentIndex: 0,
+    isFlipped: false,
+    reviewed: 0,
+    totalCards: 0,
+    counts: {},
+    browsePage: 1,
+    searchTimer: null,
+  },
+
+  // ---- Init ----
+  async init() {
+    document.addEventListener('keydown', (e) => this.onKey(e));
+    this.setupSwipe();
+    await this.loadCards('review');
+    this.loadCounts();
+    // Handle direct URL anchor (e.g. #history)
+    const hash = window.location.hash.replace('#', '');
+    if (hash && ['review', 'browse', 'stats', 'history'].includes(hash)) {
+      this.switchTab(hash);
+    }
+  },
+
+  // ---- Tab switching ----
+  switchTab(tab) {
+    this.state.tab = tab;
+    document.querySelectorAll('.tab').forEach(t =>
+      t.classList.toggle('active', t.dataset.tab === tab));
+    document.querySelectorAll('[id^="tab-"]').forEach(el =>
+      el.classList.toggle('hidden', el.id !== `tab-${tab}`));
+
+    if (tab === 'browse') this.loadBrowse();
+    if (tab === 'stats') this.loadStats();
+    if (tab === 'history') this.loadHistory();
+  },
+
+  // ---- Mode switching ----
+  async switchMode(mode) {
+    this.state.mode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.mode === mode));
+    await this.loadCards(mode);
+  },
+
+  // ---- Cards ----
+  async loadCards(mode) {
+    try {
+      const res = await fetch(`/api/cards?mode=${mode}&limit=30`);
+      const data = await res.json();
+      this.state.cards = data.cards || [];
+      this.state.counts = data.counts || {};
+      this.state.currentIndex = 0;
+      this.state.reviewed = 0;
+      this.state.totalCards = this.state.cards.length;
+      this.state.isFlipped = false;
+      this.updateCounts();
+      this.showCard();
+    } catch (e) {
+      console.error('Failed to load cards', e);
+    }
+  },
+
+  async loadCounts() {
+    try {
+      const res = await fetch('/api/stats');
+      const data = await res.json();
+      this.state.counts = data;
+      this.updateCounts();
+    } catch (e) {}
+  },
+
+  updateCounts() {
+    const c = this.state.counts;
+    const el = (id) => document.getElementById(id);
+    if (c.due_count !== undefined) el('count-due').textContent = c.due_count;
+    const newCount = (c.status_counts || {}).new || 0;
+    el('count-new').textContent = newCount;
+    if (c.picked_count !== undefined) el('count-picked').textContent = c.picked_count;
+  },
+
+  showCard() {
+    const cards = this.state.cards;
+    const idx = this.state.currentIndex;
+    const cardEl = document.getElementById('card');
+    const wrapper = document.getElementById('card-wrapper');
+
+    cardEl.classList.remove('flipped');
+    this.state.isFlipped = false;
+
+    if (idx >= cards.length) {
+      document.getElementById('review-content').classList.add('hidden');
+      document.getElementById('empty-review').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('review-content').classList.remove('hidden');
+    document.getElementById('empty-review').classList.add('hidden');
+
+    const card = cards[idx];
+    document.getElementById('card-word').textContent = card.lemma || card.surface;
+    document.getElementById('card-pos').textContent = card.pos || '';
+    document.getElementById('card-encounters').textContent =
+      `Seen ${card.encounter_count || 1} time${(card.encounter_count || 1) > 1 ? 's' : ''}`;
+
+    // Back side
+    document.getElementById('card-definition').textContent = card.definition || '—';
+
+    const defsList = document.getElementById('card-defs-list');
+    defsList.innerHTML = '';
+    try {
+      const defs = JSON.parse(card.definitions_json || '[]');
+      defs.slice(0, 5).forEach(d => {
+        const li = document.createElement('li');
+        if (Array.isArray(d)) {
+          li.textContent = d[1] || d[0] || '';
+        } else if (typeof d === 'object') {
+          li.textContent = d.english || '';
+        } else {
+          li.textContent = String(d);
+        }
+        defsList.appendChild(li);
+      });
+    } catch (e) {}
+
+    const src = card.source_text || '';
+    document.getElementById('card-source').textContent = src ? `"${src}"` : '';
+
+    // Progress
+    const total = this.state.totalCards;
+    const done = this.state.reviewed;
+    document.getElementById('progress-text').textContent = `${done} / ${total}`;
+    document.getElementById('progress-fill').style.width =
+      total > 0 ? `${(done / total) * 100}%` : '0%';
+  },
+
+  flipCard() {
+    const cardEl = document.getElementById('card');
+    this.state.isFlipped = !this.state.isFlipped;
+    cardEl.classList.toggle('flipped', this.state.isFlipped);
+  },
+
+  async rate(rating) {
+    const cards = this.state.cards;
+    const idx = this.state.currentIndex;
+    if (idx >= cards.length) return;
+
+    const card = cards[idx];
+    try {
+      await fetch('/api/review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ word_id: card.id, rating }),
+      });
+    } catch (e) {
+      console.error('Review failed', e);
+    }
+
+    this.state.reviewed++;
+    this.state.currentIndex++;
+    this.showCard();
+  },
+
+  // ---- Keyboard ----
+  onKey(e) {
+    if (this.state.tab !== 'review') return;
+    if (e.target.tagName === 'INPUT') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      this.flipCard();
+    } else if (e.key >= '1' && e.key <= '4' && this.state.isFlipped) {
+      this.rate(parseInt(e.key));
+    }
+  },
+
+  // ---- Swipe ----
+  setupSwipe() {
+    const wrapper = document.getElementById('card-wrapper');
+    let startX = 0, startY = 0, dragging = false;
+    this._wasSwiping = false;  // track if drag was a swipe (not a click)
+
+    const onStart = (x, y) => { startX = x; startY = y; dragging = true; this._wasSwiping = false; };
+    const onMove = (x) => {
+      if (!dragging) return;
+      const dx = x - startX;
+      if (Math.abs(dx) > 10) this._wasSwiping = true;
+      wrapper.classList.toggle('swiping-left', dx < -40);
+      wrapper.classList.toggle('swiping-right', dx > 40);
+    };
+    const onEnd = (x) => {
+      if (!dragging) return;
+      dragging = false;
+      wrapper.classList.remove('swiping-left', 'swiping-right');
+      const dx = x - startX;
+      if (Math.abs(dx) > 80 && this.state.isFlipped) {
+        this._wasSwiping = true;
+        // Swipe left = Hard (2), Swipe right = Easy (4)
+        this.rate(dx < 0 ? 2 : 4);
+      }
+    };
+
+    wrapper.addEventListener('mousedown', e => { if (e.button === 0) onStart(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => onMove(e.clientX));
+    window.addEventListener('mouseup', e => onEnd(e.clientX));
+    wrapper.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), {passive: true});
+    wrapper.addEventListener('touchmove', e => onMove(e.touches[0].clientX), {passive: true});
+    wrapper.addEventListener('touchend', e => onEnd(e.changedTouches[0].clientX));
+
+    // Click to flip — only if it wasn't a swipe drag
+    wrapper.addEventListener('click', (e) => {
+      if (!this._wasSwiping) this.flipCard();
+    });
+  },
+
+  // ---- Browse ----
+  debounceSearch() {
+    clearTimeout(this.state.searchTimer);
+    this.state.searchTimer = setTimeout(() => {
+      this.state.browsePage = 1;
+      this.loadBrowse();
+    }, 300);
+  },
+
+  async loadBrowse() {
+    const query = document.getElementById('search-input').value;
+    const page = this.state.browsePage;
+    try {
+      const res = await fetch(`/api/words?q=${encodeURIComponent(query)}&page=${page}`);
+      const data = await res.json();
+      this.renderBrowse(data.words || [], data.total || 0);
+    } catch (e) {
+      console.error('Browse failed', e);
+    }
+  },
+
+  renderBrowse(words, total) {
+    const body = document.getElementById('words-body');
+    body.innerHTML = '';
+
+    if (words.length === 0) {
+      body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:40px;">
+        ${total === 0 ? 'No vocabulary yet. Start translating to build your word list.' : 'No results.'}</td></tr>`;
+      return;
+    }
+
+    words.forEach(w => {
+      const tr = document.createElement('tr');
+      const statusClass = `badge-${w.status || 'new'}`;
+      const added = w.first_seen ? w.first_seen.slice(0, 10) : '—';
+      tr.innerHTML = `
+        <td class="word-cell">${esc(w.lemma || w.surface)}</td>
+        <td class="def-cell">${esc(w.definition || '—')}</td>
+        <td><span class="badge ${statusClass}">${w.status || 'new'}</span></td>
+        <td class="muted-cell">${w.encounter_count || 1}x</td>
+        <td class="muted-cell">${added}</td>
+        <td>
+          <button class="action-btn ${w.is_picked ? 'picked' : ''}"
+                  onclick="App.togglePick(${w.id}, ${w.is_picked ? 0 : 1})"
+                  title="${w.is_picked ? 'Remove from picks' : 'Pick for review'}">
+            ${w.is_picked ? '&#9733;' : '&#9734;'}
+          </button>
+          <button class="action-btn"
+                  onclick="App.toggleIgnore(${w.id}, ${w.is_ignored ? 0 : 1})"
+                  title="${w.is_ignored ? 'Unignore' : 'Ignore'}">
+            ${w.is_ignored ? '&#128065;' : '&#128064;'}
+          </button>
+        </td>`;
+      body.appendChild(tr);
+    });
+
+    // Pagination
+    const pages = Math.ceil(total / 50);
+    const pag = document.getElementById('pagination');
+    pag.innerHTML = '';
+    if (pages > 1) {
+      const prev = document.createElement('button');
+      prev.className = 'page-btn';
+      prev.textContent = 'Prev';
+      prev.disabled = this.state.browsePage <= 1;
+      prev.onclick = () => { this.state.browsePage--; this.loadBrowse(); };
+      pag.appendChild(prev);
+
+      const info = document.createElement('span');
+      info.style.cssText = 'color:var(--text-muted);font-size:13px;line-height:32px;';
+      info.textContent = `Page ${this.state.browsePage} of ${pages}`;
+      pag.appendChild(info);
+
+      const next = document.createElement('button');
+      next.className = 'page-btn';
+      next.textContent = 'Next';
+      next.disabled = this.state.browsePage >= pages;
+      next.onclick = () => { this.state.browsePage++; this.loadBrowse(); };
+      pag.appendChild(next);
+    }
+  },
+
+  async togglePick(wordId, picked) {
+    await fetch('/api/pick', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word_id: wordId, picked: !!picked }),
+    });
+    this.loadBrowse();
+    this.loadCounts();
+  },
+
+  async toggleIgnore(wordId, ignored) {
+    await fetch('/api/ignore', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word_id: wordId, ignored: !!ignored }),
+    });
+    this.loadBrowse();
+  },
+
+  // ---- Reset ----
+  async resetAll() {
+    if (!confirm('Reset ALL vocabulary progress? This deletes all words and review history. This cannot be undone.')) return;
+    try {
+      await fetch('/api/reset', { method: 'POST' });
+      this.loadBrowse();
+      this.loadCounts();
+      this.loadCards(this.state.mode);
+    } catch (e) {
+      console.error('Reset failed', e);
+    }
+  },
+
+  // ---- Stats ----
+  async loadStats() {
+    try {
+      const res = await fetch('/api/stats');
+      const data = await res.json();
+      this.renderStats(data);
+    } catch (e) {
+      console.error('Stats failed', e);
+    }
+  },
+
+  // ---- History ----
+  async loadHistory() {
+    try {
+      const res = await fetch('/api/history');
+      const data = await res.json();
+      this.renderHistory(data.entries || []);
+    } catch (e) {
+      console.error('History load failed', e);
+    }
+  },
+
+  renderHistory(entries) {
+    const list = document.getElementById('history-list');
+    const empty = document.getElementById('empty-history');
+
+    if (entries.length === 0) {
+      list.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    list.innerHTML = entries.map(e => {
+      const d = new Date(e.timestamp * 1000);
+      const time = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      const date = d.toLocaleDateString();
+      let wordsHtml = '';
+      if (e.word_info && e.word_info.length > 0) {
+        const parts = e.word_info.slice(0, 5).map(w => {
+          const def = (w.definitions && w.definitions[0])
+            ? (Array.isArray(w.definitions[0]) ? w.definitions[0][1] : w.definitions[0])
+            : '?';
+          return `${esc(w.surface)}: ${esc(String(def))}`;
+        });
+        wordsHtml = `<div class="history-words">${parts.join(' | ')}</div>`;
+      }
+      return `
+        <div class="history-entry">
+          <div class="history-time">${esc(date)} ${esc(time)}</div>
+          <div class="history-korean">${esc(e.korean)}</div>
+          <div class="history-english">${esc(e.english)}</div>
+          ${wordsHtml}
+        </div>`;
+    }).join('');
+  },
+
+  async clearHistory() {
+    if (!confirm('Clear all translation history?')) return;
+    await fetch('/api/history/clear', { method: 'POST' });
+    this.loadHistory();
+  },
+
+  renderStats(stats) {
+    const grid = document.getElementById('stats-grid');
+    const sc = stats.status_counts || {};
+
+    grid.innerHTML = `
+      <div class="stat-card gold">
+        <div class="stat-value">${stats.total_words || 0}</div>
+        <div class="stat-label">Total Words</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-value">${stats.due_count || 0}</div>
+        <div class="stat-label">Due Today</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-value">${stats.reviews_today || 0}</div>
+        <div class="stat-label">Reviews Today</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-value">${stats.accuracy_today || 0}%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    `;
+
+    const bd = document.getElementById('status-breakdown');
+    const total = stats.total_words || 1;
+    const statuses = ['new', 'learning', 'review', 'learned'];
+    let bars = '<h3>Vocabulary Breakdown</h3>';
+    statuses.forEach(s => {
+      const count = sc[s] || 0;
+      const pct = Math.round((count / total) * 100);
+      bars += `
+        <div class="status-bar-row">
+          <div class="status-bar-label">${s}</div>
+          <div class="status-bar-track">
+            <div class="status-bar-fill ${s}" style="width:${Math.max(pct, count > 0 ? 3 : 0)}%">
+              ${count}
+            </div>
+          </div>
+        </div>`;
+    });
+    bd.innerHTML = bars;
+  },
+};
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+App.init();
+</script>
+</body>
+</html>

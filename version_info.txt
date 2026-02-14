@@ -1,0 +1,37 @@
+# UTF-8
+#
+# Version resource for KIIP Snipping Tool
+# Created by Ashok
+#
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 0, 0, 0),
+    prodvers=(1, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          u'040904B0',
+          [
+            StringStruct(u'CompanyName', u'Ashok'),
+            StringStruct(u'FileDescription', u'KIIP Snipping Tool — Korean OCR Translator'),
+            StringStruct(u'FileVersion', u'1.0.0'),
+            StringStruct(u'InternalName', u'kiip_snipping_tool'),
+            StringStruct(u'LegalCopyright', u'Created by Ashok'),
+            StringStruct(u'OriginalFilename', u'KIIP Snipping Tool.exe'),
+            StringStruct(u'ProductName', u'KIIP Snipping Tool'),
+            StringStruct(u'ProductVersion', u'1.0.0'),
+          ]
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
+  ]
+)

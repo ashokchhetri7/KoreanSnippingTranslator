@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(pip install:*)",
+      "Bash(python setup_models.py:*)",
+      "Bash(gh api:*)",
+      "Bash(curl:*)",
+      "Bash(python:*)",
+      "Bash(java -version:*)",
+      "Bash(where:*)",
+      "Bash(winget search:*)",
+      "Bash(winget install:*)",
+      "Bash(cmd /c \"where java\")",
+      "Bash(cmd /c:*)",
+      "Bash(powershell:*)",
+      "Bash(\"C:\\\\Program Files\\\\Eclipse Adoptium\\\\jdk-17.0.18.8-hotspot\\\\bin\\\\java.exe\" -version)",
+      "Bash(set JAVA_HOME=\"C:\\\\Program Files\\\\Eclipse Adoptium\\\\jdk-17.0.18.8-hotspot\")",
+      "Bash(ls -la \"d:\\\\OTHER\\\\KIIP_Translator\\\\models\\\\dictionary\"\" 2>/dev/null || echo \"Directory check with Windows path \")",
+      "Bash(del \"d:\\\\OTHER\\\\KIIP_Translator\\\\ui\\\\controls.py\")"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+
+
+How to Run on a New Computer
+Requirements: Windows 10/11, Python 3.10+, Java Runtime (for KoNLPy)
+
+Step 1 — Copy the project folder
+Copy the entire KIIP_Translator folder to the new computer (USB, zip, etc.)
+
+Step 2 — Install dependencies
+Open a terminal in the project folder and run:
+
+
+pip install -r requirements.txt
+Step 3 — Download models (first time only)
+
+python setup_models.py
+Step 4 — Run
+
+python main.py
+That's it. F9 to snip, F10 to toggle toolbar.
+
+If Java is missing, install it from https://adoptium.net/ (KoNLPy needs it). Or just run install.bat which does steps 2-3 automatically.
+
+
+
+
